@@ -1,3 +1,4 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  "google-translate-api-x@https://codeload.github.com/AidanWelch/google-translate-api/tar.gz/d7f1e6b233f4636d9dd9456018c172457a6b9e40": true
