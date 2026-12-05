@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f9fc;
+  --foreground: #172033;
+  --muted: #667085;
+  --surface: #ffffff;
+  --surface-alt: #eef2ff;
+  --border: #dbe3ef;
+  --accent: #6558d9;
+  --accent-strong: #4f46b9;
+  --accent-soft: #edeaff;
+  --danger: #b54a3c;
+  --ring: #a69cf5;
+}
+
+:root[data-theme="dark"] {
+  --background: #0f172a;
+  --foreground: #e5e7eb;
+  --muted: #a8b0c0;
+  --surface: #172033;
+  --surface-alt: #202b43;
+  --border: #344158;
+  --accent: #8b7cf6;
+  --accent-strong: #7468e8;
+  --accent-soft: #282348;
+  --danger: #f87171;
+  --ring: #a99ff8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(101, 88, 217, 0.10), transparent 28rem),
+    radial-gradient(circle at 88% 12%, rgba(14, 165, 233, 0.10), transparent 24rem),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  min-height: 100%;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+::selection {
+  background: #d7e7df;
+  color: #18362c;
+}
+
