@@ -170,8 +170,8 @@ importers:
         specifier: ^1.2.0
         version: 1.2.0
       google-translate-api-x:
-        specifier: github:AidanWelch/google-translate-api
-        version: https://codeload.github.com/AidanWelch/google-translate-api/tar.gz/d7f1e6b233f4636d9dd9456018c172457a6b9e40
+        specifier: 10.7.3
+        version: 10.7.3
       lucide-react:
         specifier: ^0.577.0
         version: 0.577.0(react@19.3.1)
@@ -1485,9 +1485,8 @@ packages:
     resolution: {integrity: sha512-DpLKbNU4WylpxJykQujfCcwYWiV/Jhm50Goo0wrVILAv5jOr9d+H+UR3PhSCD2rCCEIg0uc+G+muBTwD54JhDQ==}
     engines: {node: '>= 0.4'}
 
-  google-translate-api-x@https://codeload.github.com/AidanWelch/google-translate-api/tar.gz/d7f1e6b233f4636d9dd9456018c172457a6b9e40:
-    resolution: {gitHosted: true, integrity: sha512-vBDdJtXGcEl3jeIKGTdJwlXJaeMXJa3wiVYNmjZKnvpU1D/qy1ulkqkmR9C7WHc7rBuEko9t/zQWyno0wcFtCw==, tarball: https://codeload.github.com/AidanWelch/google-translate-api/tar.gz/d7f1e6b233f4636d9dd9456018c172457a6b9e40}
-    version: 10.7.3
+  google-translate-api-x@10.7.3:
+    resolution: {integrity: sha512-UCLhGMyzUiQQJuUjw6KM4scl4WJjMq5kYbq3eqLHB0KB96XBQ+VV7L/NUpJ9eMfVxXswXxA6xWhAX1h1OdDLZg==}
     engines: {node: '>=21.0.0'}
 
   gopd@1.2.0:
@@ -3669,7 +3668,7 @@ snapshots:
       define-properties: 1.2.1
       gopd: 1.2.0
 
-  google-translate-api-x@https://codeload.github.com/AidanWelch/google-translate-api/tar.gz/d7f1e6b233f4636d9dd9456018c172457a6b9e40: {}
+  google-translate-api-x@10.7.3: {}
 
   gopd@1.2.0: {}
 
