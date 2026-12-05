@@ -144,6 +144,11 @@ export async function translateChapter(
   let translatedChunks = translatedChunksBefore;
 
   for (const [chunkIndex, chunk] of chunks.entries()) {
+    onProgress({
+      translatedChunks,
+      totalChunks,
+      currentItem: `Translating ${chapter.title} (${chunkIndex + 1}/${chunks.length})`,
+    });
     const results = await translateChunk(chunk, options);
     if (!Array.isArray(results) || results.length !== chunk.length) {
       throw new Error("Google Translate returned an incomplete translation chunk.");

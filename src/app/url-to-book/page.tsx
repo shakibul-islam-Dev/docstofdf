@@ -67,17 +67,31 @@ function percentage(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
-function ProgressBar({ value, color = "bg-accent", label }: { value: number; color?: string; label: string }) {
+function ProgressBar({
+  value,
+  color = "bg-accent",
+  label,
+  indeterminate = false,
+}: {
+  value: number;
+  color?: string;
+  label: string;
+  indeterminate?: boolean;
+}) {
   return (
     <div
       role="progressbar"
       aria-label={label}
-      aria-valuenow={percentage(value)}
+      aria-valuenow={indeterminate ? undefined : percentage(value)}
       aria-valuemin={0}
       aria-valuemax={100}
       className="h-2.5 overflow-hidden rounded-full bg-surface-alt"
     >
-      <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${percentage(value)}%` }} />
+      {indeterminate ? (
+        <div className={`h-full w-1/3 animate-pulse rounded-full ${color}`} />
+      ) : (
+        <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${percentage(value)}%` }} />
+      )}
     </div>
   );
 }
@@ -610,7 +624,12 @@ export default function UrlToBookPage() {
                       {" · "}{percentage(job.translationPercent)}%
                     </span>
                   </div>
-                  <ProgressBar value={job.translationPercent} color="bg-sky-500" label="Translation progress" />
+                  <ProgressBar
+                    value={job.translationPercent}
+                    color="bg-sky-500"
+                    label="Translation progress"
+                    indeterminate={job.status === "translating" && job.totalToTranslate === 0}
+                  />
                   {job.currentTranslationItem && job.status === "translating" && (
                     <p className="mt-3 rounded-lg bg-background px-3 py-2 text-xs leading-5 text-muted">Current item: {job.currentTranslationItem}</p>
                   )}

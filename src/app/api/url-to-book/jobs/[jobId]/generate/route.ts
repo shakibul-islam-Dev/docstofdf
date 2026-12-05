@@ -17,6 +17,15 @@ export async function POST(
 
   updateJob(jobId, {
     status: job.translationTarget ? "translating" : "generating-pdf",
+    ...(job.translationTarget
+      ? {
+          translatedPages: 0,
+          translatedChunks: 0,
+          totalToTranslate: 0,
+          translationPercent: 0,
+          currentTranslationItem: "Preparing translation",
+        }
+      : {}),
   });
   void generatePdfJob(jobId);
   return NextResponse.json({ ok: true, status: job.translationTarget ? "translating" : "generating-pdf" }, { status: 202 });

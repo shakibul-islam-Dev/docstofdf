@@ -192,13 +192,9 @@ export default function Home() {
       let book = buildBook(pageDocs, analyzedUrl || url, settings);
 
       if (settings.translateTo) {
-        setProgress({
-          done: selectedPages.length,
-          total: selectedPages.length,
-          current: languageName(settings.translateTo),
-          stage: "translate",
+        book = await translateBookOnServer(book, settings, (done, total, current) => {
+          setProgress({ done, total, current, stage: "translate" });
         });
-        book = await translateBookOnServer(book, settings);
       }
 
       sessionStorage.setItem("docubook.preview", JSON.stringify({ doc: book, settings, failedPages: failures }));
@@ -682,10 +678,16 @@ export default function Home() {
               <div className="text-sm text-muted">
                 {generating && progress ? (
                   progress.stage === "translate" ? (
-                    <span className="inline-flex items-center gap-2 text-foreground">
-                      <LoaderCircle className="h-4 w-4 animate-spin text-accent" />
-                      {t("translating")}
-                      {progress.current ? <span className="text-muted">— {progress.current}</span> : null}
+                    <span className="block min-w-52">
+                      <span className="inline-flex items-center gap-2 text-foreground">
+                        <LoaderCircle className="h-4 w-4 animate-spin text-accent" />
+                        {t("translating")}
+                        <span className="text-muted">{progress.done}/{progress.total}</span>
+                        {progress.current ? <span className="text-muted">— {progress.current}</span> : null}
+                      </span>
+                      <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-alt" role="progressbar" aria-label="Translation progress">
+                        <span className="block h-full w-1/3 animate-pulse rounded-full bg-accent" />
+                      </span>
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-2 text-foreground">
@@ -759,28 +761,74 @@ function normalizeTitle(value: string): string {
   return value.toLowerCase().replace(/\s+/g, " ").replace(/[^a-z0-9 ]/g, "").trim();
 }
 
-async function translateBookOnServer(book: BookDocument, settings: BookSettings): Promise<BookDocument> {
-  const response = await fetch("/api/translate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      doc: book,
-      target: settings.translateTo,
-      source: settings.translateFrom || undefined,
-    }),
-  });
+async function translateBookOnServer(
+  book: BookDocument,
+  settings: BookSettings,
+  onProgress: (done: number, total: number, current: string) => void,
+): Promise<BookDocument> {
+  const total = book.sections.length + 1;
+  const translateDocument = async (doc: BookDocument): Promise<BookDocument> => {
+    const response = await fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        doc,
+        target: settings.translateTo,
+        source: settings.translateFrom || undefined,
+      }),
+    });
 
-  const data = (await response.json().catch(() => ({}))) as {
-    ok?: boolean;
-    error?: string;
-    doc?: BookDocument;
+    const data = (await response.json().catch(() => ({}))) as {
+      ok?: boolean;
+      error?: string;
+      doc?: BookDocument;
+    };
+
+    if (!response.ok || !data.ok || !data.doc) {
+      throw new Error(data.error || "Translation failed.");
+    }
+
+    return data.doc;
   };
 
-  if (!response.ok || !data.ok || !data.doc) {
-    throw new Error(data.error || "Google Cloud Translation failed.");
+  onProgress(0, total, "Translating book title");
+  const translatedTitle = await translateDocument({ ...book, sections: [], bodyHtml: "" });
+  const sections: DocumentSection[] = [];
+  let translatedFrom = translatedTitle.translatedFrom;
+
+  for (const [index, section] of book.sections.entries()) {
+    onProgress(index + 1, total, `Translating ${section.title || `section ${index + 1}`}`);
+    const translated = await translateDocument({
+      ...book,
+      title: "",
+      subtitle: undefined,
+      sections: [section],
+      bodyHtml: "",
+    });
+    const translatedSection = translated.sections[0];
+    if (!translatedSection) throw new Error(`Translation returned no content for "${section.title}".`);
+    sections.push(translatedSection);
+    translatedFrom ||= translated.translatedFrom;
   }
 
-  return data.doc;
+  onProgress(total, total, "Translation complete");
+  const wordCount = sections.reduce((count, section) => {
+    const text = new DOMParser().parseFromString(section.html, "text/html").body.textContent || "";
+    return count + text.split(/\s+/).filter(Boolean).length + section.title.split(/\s+/).filter(Boolean).length;
+  }, 0);
+
+  return {
+    ...book,
+    title: translatedTitle.title,
+    subtitle: translatedTitle.subtitle,
+    sections,
+    bodyHtml: sections
+      .map((section) => `<h${section.level}>${escapeHtml(section.title)}</h${section.level}>${section.html}`)
+      .join("\n"),
+    wordCount,
+    translatedTo: settings.translateTo,
+    translatedFrom: settings.translateFrom || translatedFrom,
+  };
 }
 
 function buildBook(

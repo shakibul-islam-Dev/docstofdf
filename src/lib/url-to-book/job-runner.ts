@@ -76,7 +76,20 @@ export async function generatePdfJob(jobId: string): Promise<void> {
     }
 
     if (job.translationTarget) {
-      const totalToTranslate = await countAllTranslationChunks(jobId, chapterMetadata);
+      updateJob(jobId, {
+        status: "translating",
+        translatedPages: 0,
+        translatedChunks: 0,
+        totalToTranslate: 0,
+        translationPercent: 0,
+        currentTranslationItem: "Preparing translation",
+      });
+
+      const totalToTranslate = await countAllTranslationChunks(jobId, chapterMetadata, (chapterIndex, chapterCount) => {
+        updateJob(jobId, {
+          currentTranslationItem: `Preparing chapter ${chapterIndex + 1} of ${chapterCount}`,
+        });
+      });
       updateJob(jobId, {
         status: "translating",
         translatedPages: 0,
@@ -158,9 +171,11 @@ export async function generatePdfJob(jobId: string): Promise<void> {
 async function countAllTranslationChunks(
   jobId: string,
   chapters: Array<Omit<ScrapedChapter, "html">>,
+  onChapter: (chapterIndex: number, chapterCount: number) => void,
 ): Promise<number> {
   let total = 0;
   for (let index = 0; index < chapters.length; index++) {
+    onChapter(index, chapters.length);
     total += countChapterTranslationChunks(await readChapter(jobId, index));
   }
   return total;

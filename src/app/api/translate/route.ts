@@ -63,7 +63,7 @@ export async function POST(request: Request) {
   }
 
   if (JSON.stringify(payload.doc).length > MAX_INPUT_CHARS) {
-    return NextResponse.json({ error: "This book is too large to translate in one request." }, { status: 413 });
+    return NextResponse.json({ error: "This translation section is too large to process in one request." }, { status: 413 });
   }
 
   try {
